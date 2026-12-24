@@ -8638,7 +8638,7 @@ bdRestoreFromHash();
       function fail(t){ msg.classList.add('err'); msg.textContent = t; }
       if (!name) return fail('名前を入力してください。');
       if (name.length > 50) return fail('名前は50字以内で入力してください。');
-      if (!contact) contact = '';
+      if (!contact) contact = '（未記入）';
       if (contact.length > 200) return fail('連絡先は200字以内で入力してください。');
       if (!body) return fail('本文を入力してください。');
       if (body.length > 2000) return fail('本文は2000字以内で入力してください。');

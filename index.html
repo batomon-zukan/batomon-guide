@@ -138,6 +138,11 @@
   .badge.r-Rare{background:var(--r-rare);} .badge.r-SuperRare{background:var(--r-super);}
   .badge.r-Legendary{background:var(--r-legendary);} .badge.r-Mythical{background:var(--r-mythical);}
   .badge.r-Event{background:var(--r-event);} .badge.r-none{background:var(--special);}
+  /* タマゴ2体の入手限定バッジ（図鑑カードのみ）：白い内枠で通常バッジと区別する */
+  .badge.egg-limit{box-shadow:inset 0 0 0 2px rgba(255,255,255,.65);text-align:center;}
+  .badge.egg-event{background:var(--r-event);}
+  .badge.egg-breeder{background:#76599c;}
+  .egg-noshop{font-size:.64rem;font-weight:900;color:var(--ink2);line-height:1.4;}
   /* ティアバッジ：色はバトモンティアタブの .tchip と同じ（S=#c07f0a／A=accent／B=jinto／C=bansou／D=special／データ不足=ink2） */
   .tbadge{font-size:.66rem;font-weight:900;border-radius:4px;padding:.08rem .42rem;color:#fff;line-height:1.5;white-space:nowrap;}
   .tbadge.tier-S{background:#c07f0a;} .tbadge.tier-A{background:var(--accent);} .tbadge.tier-B{background:var(--jinto);}
@@ -2128,6 +2133,18 @@ function badges(d){
   if(d.rarity && d.rarity!=="—"){ h += '<span class="badge r-'+rarityClass(d.rarity)+'">'+RARITY_JP[d.rarity]+'</span>'; }
   return h;
 }
+/* タマゴ2体の入手限定表示（図鑑の一覧カードのみ。詳細画面では出さない）：
+   どちらも通常のショップには並ばず、入手経路が限られることをカード上で明示する */
+var EGG_LIMIT = {
+  "Dragon Egg": {cls:"egg-event", label:"イベント「ドラゴンの宝の山」限定"},
+  "Purple Egg": {cls:"egg-breeder", label:"タマゴブリーダー限定"}
+};
+function eggLimitHtml(d){
+  var e = EGG_LIMIT[d.en];
+  if(!e) return "";
+  return '<div class="badges"><span class="badge egg-limit '+e.cls+'">'+e.label+'</span></div>'
+    + '<div class="egg-noshop">通常のショップには並ばない</div>';
+}
 /* ティアバッジ（バトモンティアタブの TIER_MON をそのまま使う。勝率は全地方合算のため、
    地方ごとのバッジには所属地方のラベルを付け、両地方所属は両方出す）。
    タマゴ2体などティアデータ自体が無いバトモンはバッジを出さない。
@@ -2315,11 +2332,13 @@ function render(){
         + '<div class="e3row">'+mimg(members[1])+'<span class="earr" aria-hidden="true">→</span>'+mimg(members[2])+'</div>'
         + '</div>';
     }
-    return '<article class="card" tabindex="0" role="button" data-en="'+d.en.replace(/"/g,'&quot;')+'" aria-label="'+jp+' '+d.en+' の詳細">'
+    var eggLimit = EGG_LIMIT[d.en];
+    return '<article class="card" tabindex="0" role="button" data-en="'+d.en.replace(/"/g,'&quot;')+'" aria-label="'+jp+' '+d.en+(eggLimit ? '（'+eggLimit.label+'、通常のショップには並ばない）' : '')+' の詳細">'
       + spriteHtml
       + '<div class="jp'+(multi ? ' multi' : '')+'">'+jp+'</div>'
       + '<div class="en">'+d.en+'</div>'
       + '<div class="badges">'+badges(d)+'</div>'
+      + eggLimitHtml(d)
       + (function(){ var ts = tierBadgeSpansMonCard(d); return ts ? '<div class="badges">'+ts+'</div>' : ''; })()
       + statLine(d, true)
       + (note ? '<div class="note">'+note+'</div>' : '')
